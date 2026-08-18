@@ -34,6 +34,21 @@ function paginate(text) {
   return pages.length ? pages : ['']
 }
 
+// Déduit une expression du portrait à partir de la réplique (didascalie + ponctuation).
+function expressionFor(text) {
+  const t = (text || '').toLowerCase()
+  if (/surpris|s'arrêtant net|net\b|\?!|stupéfait|écarquill|sursaut/.test(t)) return 'surpris'
+  if (/ravi|réjoui|sourit|sourire|enchanté|rosit|ravie|riait|rit\b|solennel|adoube|aux anges|éclate/.test(t))
+    return 'rejoui'
+  if (
+    /ému|émue|doucement|la voix cassée|voix changée|bouleversé|larmes|tendre|chuchot|à mi-voix|mi-voix|souffle|gravité|grave\b|essuie l'œil/.test(
+      t
+    )
+  )
+    return 'emu'
+  return 'neutre'
+}
+
 // Sépare une éventuelle didascalie initiale « (…) » du reste de la réplique.
 function splitStage(page) {
   const m = page.match(/^\(([^)]+)\)\s*/)
@@ -84,6 +99,7 @@ export default function DialogueBox({ speaker, text, onDone, settings, soundOn }
 
   const char = CHARACTERS[speaker] || CHARACTERS.narrateur
   const isNarrator = speaker === 'narrateur'
+  const expression = expressionFor(text)
   const visible = full.slice(0, shown)
   const visStage = stage && visible.length > 0 ? visible.slice(0, Math.min(visible.length, stage.length + 2)) : ''
   const visBody = stage ? visible.slice(Math.min(visible.length, stage.length + 3)) : visible
@@ -92,7 +108,7 @@ export default function DialogueBox({ speaker, text, onDone, settings, soundOn }
     <button type="button" className={`dialogue ${isNarrator ? 'dialogue--narrator' : ''}`} onClick={handleTap}>
       {!isNarrator && (
         <div className="dialogue__portrait">
-          <Portrait spec={char.portrait} size={64} />
+          <Portrait spec={char.portrait} size={72} expression={expression} blink />
         </div>
       )}
       <div className="dialogue__content">
